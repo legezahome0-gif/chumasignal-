@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chuma Signal Pro — Complete AI Scanner & MTF Engine</title>
+<style>
+  :root {
+    --bg-main: #060a12;
+    --bg-card: #0e1522;
+    --bg-card-2: #141e31;
+    --bg-input: #09101b;
+    --border: #1e2d46;
+    --text-main: #e6eefc;
+    --text-muted: #8ca0be;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.14);
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.14);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: radial-gradient(circle at top right, #122342 0%, var(--bg-main) 58%);
+    color: var(--text-main);
+    min-height: 100vh;
+    line-height: 1.45;
+    padding-bottom: 48px;
+  }
+
+  .container { max-width: 1460px; margin: 0 auto; padding: 14px; }
+
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 12px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+
+  .brand-badge {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center;
+    font-weight: 900; color: #05101e; font-size: 1.05rem;
+  }
+
+  .brand h1 { font-size: 1.18rem; letter-spacing: 0.3px; }
+  .brand p { font-size: 0.78rem; color: var(--text-muted); }
+
+  .controls, .row-flex {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+
+  .row-flex > * { flex: 1 1 auto; }
+  .row-flex button, .row-flex input[type="file"], .row-flex label { flex: 0 0 auto; }
+
+  input, select, textarea, button {
+    font-family: inherit; color: var(--text-main);
+    border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg-input); padding: 9px 12px; font-size: 0.85rem;
+  }
+
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+  button {
+    cursor: pointer; background: var(--bg-card-2); font-weight: 600;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  button:hover { border-color: var(--accent); background: #19263d; }
+  button:active { transform: scale(0.98); }
+
+  button.primary { background: linear-gradient(135deg, var(--accent), #0284c7); color: #04101c; border: none; }
+  button.success { background: var(--green); color: #041911; border: none; }
+  button.danger { background: var(--red-bg); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 0.74rem; font-weight: 700;
+    border: 1px solid var(--border); background: var(--bg-input);
+  }
+
+  .pill.green { color: var(--green); background: var(--green-bg); border-color: rgba(16,185,129,0.35); }
+  .pill.red { color: var(--red); background: var(--red-bg); border-color: rgba(239,68,68,0.35); }
+  .pill.amber { color: var(--amber); background: var(--amber-bg); border-color: rgba(245,158,11,0.35); }
+
+  .grid-main { display: grid; grid-template-columns: 1.7fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .grid-two { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 14px; }
+
+  @media (max-width: 1020px) {
+    .grid-main, .grid-two { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 15px;
+  }
+
+  .card-head {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 8px; margin-bottom: 12px;
+  }
+
+  .card-title { font-size: 0.96rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .muted { color: var(--text-muted); font-size: 0.8rem; }
+
+  .banner {
+    background: var(--amber-bg); border: 1px solid rgba(245, 158, 11, 0.4);
+    color: #fde68a; padding: 9px 12px; border-radius: 10px;
+    font-size: 0.8rem; margin-bottom: 12px;
+  }
+
+  .banner.top-pick {
+    background: var(--green-bg); border-color: rgba(16, 185, 129, 0.42);
+    color: #a7f3d0; display: none;
+  }
+
+  .kpi-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
+  }
+
+  @media (max-width: 640px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+
+  .kpi-box, .stat-box, .level-box, .mtf-item {
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 10px;
+  }
+
+  .kpi-box .k, .stat-box .k, .level-box span, .mtf-item .tf { font-size: 0.72rem; color: var(--text-muted); display: block; }
+  .kpi-box .v { font-size: 1.02rem; font-weight: 800; margin-top: 2px; }
+  .stat-box .v { font-size: 0.92rem; font-weight: 700; margin-top: 2px; }
+
+  .price-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .price-big { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.5px; }
+
+  canvas#chartCanvas {
+    width: 100%; height: 350px; display: block;
+    border-radius: 10px; background: #080d16; border: 1px solid #18253a;
+  }
+
+  .levels-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+  @media (max-width: 680px) { .levels-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .mtf-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 12px; text-align: center; }
+  .stat-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+
+  .table-wrap {
+    overflow-x: auto; max-height: 320px;
+    border-radius: 10px; border: 1px solid var(--border);
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #162236; white-space: nowrap; }
+  th { background: var(--bg-card-2); color: var(--text-muted); position: sticky; top: 0; z-index: 1; }
+  tr:hover td { background: rgba(56, 189, 248, 0.05); }
+
+  .chat-box, .agent-feed {
+    height: 240px; overflow-y: auto;
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px;
+    display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
+  }
+
+  .msg { padding: 9px 11px; border-radius: 10px; font-size: 0.81rem; max-width: 94%; white-space: pre-wrap; }
+  .msg.user { align-self: flex-end; background: #14304d; border: 1px solid #24527a; }
+  .msg.ai { align-self: flex-start; background: var(--bg-card-2); border: 1px solid var(--border); }
+
+  .feed-item {
+    background: var(--bg-card-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 11px; font-size: 0.8rem;
+  }
+
+  .feed-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+
+  .vision-preview { max-height: 110px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 8px; display: none; }
+
+  .progress-bar { height: 8px; background: #172336; border-radius: 999px; overflow: hidden; margin: 6px 0; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); width: 0%; transition: width 0.28s ease; }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">CS</div>
+      <div>
+        <h1>CHUMA SIGNAL PRO <span class="pill green" id="statusPill">LIVE</span></h1>
+        <p>Complete AI Market Scanner • MTF Confluence • DEX Audit • Telegram/Webhook • Paper Trade</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input id="symbolInput" type="text" value="BTCUSDT" placeholder="Jozi mf. BTCUSDT" style="width:130px; text-transform:uppercase;" />
+      <select id="tfSelect">
+        <option value="1m">1m</option>
+        <option value="5m">5m</option>
+        <option value="15m" selected>15m</option>
+        <option value="1h">1h</option>
+        <option value="4h">4h</option>
+        <option value="1d">1d</option>
+      </select>
+      <button class="primary" id="btnAnalyze">Chambua Jozi</button>
+      <button id="btnSound">Sauti: ON</button>
+      <button id="btnWake">Skrini: Auto</button>
+      <button id="btnCacheInfo">Cache: 0</button>
+    </div>
+  </header>
+
+  <div class="banner" id="newsShieldBox">
+    <strong>News Shield:</strong> Inakagua tete la soko (ATR) na kukukumbusha kuhakiki habari kuu (CPI, FOMC, NFP).
+  </div>
+
+  <div class="banner top-pick" id="topPickBanner"></div>
+
+  <!-- AI SCANNER KPI STRIP -->
+  <div class="kpi-strip">
+    <div class="kpi-box"><span class="k">Jozi Zilizoscaniwa</span><div class="v" id="kpiScanned">0</div></div>
+    <div class="kpi-box"><span class="k">Fursa Kali (AI Agent)</span><div class="v" id="kpiMatched" style="color:var(--green)">0</div></div>
+    <div class="kpi-box"><span class="k">Top AI Market Pick</span><div class="v" id="kpiTopPick" style="color:var(--accent)">—</div></div>
+    <div class="kpi-box"><span class="k">Scani ya Mwisho</span><div class="v" id="kpiLastRun" style="font-size:0.9rem">—</div></div>
+  </div>
+
+  <!-- AI MARKET SCANNER AGENT + LIVE AGENT FEED -->
+  <section class="grid-main">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">AI Market Scanner Agent (Volume Spike • Momentum • Breakout)</div>
+          <div class="muted" id="scanProgressText">Inajiandaa kuscani soko...</div>
+        </div>
+        <div class="row-flex">
+          <select id="scanDirFilter">
+            <option value="ALL">LONG + SHORT</option>
+            <option value="LONG">LONG Tu</option>
+            <option value="SHORT">SHORT Tu</option>
+          </select>
+          <select id="minScoreFilter">
+            <option value="0">Score Yote</option>
+            <option value="65">AI 65+</option>
+            <option value="75" selected>AI 75+ (Kali)</option>
+            <option value="85">AI 85+ (Sniper)</option>
+          </select>
+          <button class="primary" id="btnRunScanNow">Scani Sasa</button>
+          <button id="btnToggleScan">Auto-Scan: ON (35s)</button>
+        </div>
+      </div>
+
+      <div class="row-flex" style="margin-bottom:8px;">
+        <input id="watchlistInput" type="text" value="BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,XRPUSDT,DOGEUSDT,ADAUSDT,AVAXUSDT,LINKUSDT,SUIUSDT,NEARUSDT,APTUSDT" />
+        <button id="btnCopyBest">Nakili Top Pick</button>
+      </div>
+
+      <div class="progress-bar"><div class="progress-fill" id="scanProgressBar"></div></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Jozi</th>
+              <th>Bei</th>
+              <th>Signal</th>
+              <th>AI Score</th>
+              <th>Vol Spike</th>
+              <th>Entry / SL / TP1</th>
+              <th>Sababu ya AI</th>
+              <th>Hatua</th>
+            </tr>
+          </thead>
+          <tbody id="scannerBody">
+            <tr><td colspan="8" class="muted">Inaanza kuchanganua soko...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Ripoti ya Wakala wa AI (Live Agent Feed)</div>
+        <span class="pill" id="feedCountPill">0 Ripoti</span>
+      </div>
+      <div class="agent-feed" id="agentFeed">
+        <div class="feed-item">
+          <div class="feed-top"><strong>Chuma AI Scanner</strong><span class="pill">SYSTEM</span></div>
+          <div class="muted">Wakala yuko hewani. Nitachanganua EMA, RSI, MACD, mlipuko wa ujazo (Volume Spike) na breakout kwenye jozi zako na kuripoti fursa bora hapa.</div>
+        </div>
+      </div>
+      <label class="row-flex" style="font-size:0.8rem; color:var(--text-muted);">
+        <input id="autoSniperDispatch" type="checkbox" style="width:auto;" checked />
+        <span>Tuma Top Pick ya AI Score 82+ kwenda Telegram/Webhook kiotomatiki</span>
+      </label>
+    </div>
+  </section>
+
+  <!-- MAIN CHART + MTF CONFLUENCE & RISK SIZING -->
+  <section class="grid-main">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="price-row">
+            <span class="card-title" id="chartTitle">BTC/USDT • 15m</span>
+            <span class="price-big" id="livePrice">$0.00</span>
+            <span class="pill" id="change24h">24h: 0.00%</span>
+          </div>
+          <div class="muted" id="lastUpdate">Inasubiri data halisi...</div>
+        </div>
+        <div class="row-flex">
+          <button class="success" id="btnLogSignal">+ Hifadhi Signal</button>
+          <button id="btnPaperTrade">Anza Paper Trade</button>
+        </div>
+      </div>
+
+      <canvas id="chartCanvas" width="900" height="350"></canvas>
+
+      <div class="levels-grid">
+        <div class="level-box"><span>SIGNAL</span><strong id="lvlSide">—</strong></div>
+        <div class="level-box"><span>ENTRY</span><strong id="lvlEntry">—</strong></div>
+        <div class="level-box"><span>STOP LOSS</span><strong id="lvlSl" style="color:var(--red)">—</strong></div>
+        <div class="level-box"><span>TP1 / TP2</span><strong id="lvlTp12" style="color:var(--green)">—</strong></div>
+        <div class="level-box"><span>TP3 / R:R</span><strong id="lvlTp3" style="color:var(--accent)">—</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">MTF Confluence & Viashiria</div>
+        <span class="pill amber" id="confBadge">Confluence: 0%</span>
+      </div>
+
+      <div class="progress-bar"><div class="progress-fill" id="confBar"></div></div>
+      <div class="muted" id="signalSummary">Inakokotoa EMA, RSI, MACD na MTF...</div>
+
+      <div class="mtf-grid" id="mtfGrid">
+        <div class="mtf-item"><span class="tf">15m</span><div class="dir">—</div></div>
+        <div class="mtf-item"><span class="tf">1h</span><div class="dir">—</div></div>
+        <div class="mtf-item"><span class="tf">4h</span><div class="dir">—</div></div>
+        <div class="mtf-item"><span class="tf">1d</span><div class="dir">—</div></div>
+      </div>
+
+      <div class="stat-list">
+        <div class="stat-box"><span class="k">RSI (14) / MACD</span><div class="v" id="indRsiMacd">—</div></div>
+        <div class="stat-box"><span class="k">EMA (9 / 21)</span><div class="v" id="indEma">—</div></div>
+        <div class="stat-box"><span class="k">Order Book (Bid/Ask)</span><div class="v" id="indBook">—</div></div>
+        <div class="stat-box"><span class="k">Funding / Open Int.</span><div class="v" id="indFutures">—</div></div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="card-title" style="font-size:0.88rem; margin-bottom:6px;">Ukubwa wa Nafasi & Hatari (Auto-Sizing)</div>
+        <div class="row-flex" style="margin-bottom:8px;">
+          <label class="muted">Mtaji ($): <input id="capitalInput" type="number" value="1000" min="10" style="width:92px;" /></label>
+          <label class="muted">Hatari (%): <input id="riskInput" type="number" value="1.5" step="0.1" min="0.1" max="20" style="width:76px;" /></label>
+        </div>
+        <div class="stat-box" id="sizingOutput">
+          <span class="k">Kiasi cha Nafasi & Leverage</span>
+          <div class="v">Inasubiri signal...</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEX NEW TOKENS + GOPLUS & AI CHAT VISION -->
+  <section class="grid-two">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Token Mpya za DEX + GoPlus Security Audit</div>
+        <div class="row-flex">
+          <select id="chainFilter">
+            <option value="solana">Solana</option>
+            <option value="bsc">BSC</option>
+            <option value="ethereum">Ethereum</option>
+            <option value="base">Base</option>
+          </select>
+          <button id="btnLoadNewTokens">Vuta Token Mpya</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Bei</th>
+              <th>Liquidity</th>
+              <th>24h</th>
+              <th>Usalama</th>
+            </tr>
+          </thead>
+          <tbody id="newTokensBody">
+            <tr><td colspan="5" class="muted">Inapakia token mpya za DEX...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Chuma AI Chat & Chart Vision Reader</div>
+        <span class="pill">Quant + Vision</span>
+      </div>
+
+      <div class="chat-box" id="chatBox">
+        <div class="msg ai">Uliza uchambuzi wa jozi yoyote (mfano: <em>"Chambua SOLUSDT na unipe TP/SL"</em>) au pakia/paste picha ya chati hapa chini.</div>
+      </div>
+
+      <img id="visionPreview" class="vision-preview" alt="Chart preview" />
+
+      <div class="row-flex" style="margin-bottom:8px;">
+        <input id="chartImageInput" type="file" accept="image/*" />
+        <button id="btnClearImg">Futa Picha</button>
+      </div>
+
+      <div class="row-flex">
+        <input id="aiPromptInput" type="text" placeholder="Uliza swali kuhusu soko, jozi, au chati..." />
+        <button class="primary" id="btnAskAi">Tuma</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELEGRAM / WEBHOOK + PAPER TRADE -->
+  <section class="grid-two">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Telegram & Webhook Dispatcher</div>
+        <div class="row-flex">
+          <span class="pill" id="webhookStatus">Tayari</span>
+          <button class="danger" id="btnResetConfig" style="padding:5px 9px; font-size:0.75rem;">Futa Mipangilio</button>
+        </div>
+      </div>
+
+      <div class="row-flex" style="margin-bottom:8px;">
+        <input id="tgToken" type="password" placeholder="Telegram Bot Token (hiari)" />
+        <input id="tgChatId" type="text" placeholder="Telegram Chat ID (hiari)" />
+      </div>
+
+      <div class="row-flex" style="margin-bottom:10px;">
+        <input id="webhookUrl" type="url" placeholder="Webhook URL (mf. http://127.0.0.1:5000/webhook)" />
+        <button id="btnTestDispatch">Jaribu Kutuma</button>
+      </div>
+
+      <label class="row-flex" style="font-size:0.8rem; color:var(--text-muted);">
+        <input id="autoDispatchCheck" type="checkbox" style="width:auto;" />
+        <span>Tuma signal ya chati yenye Confluence 80%+ kiotomatiki</span>
+      </label>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Paper Trade Hai & Historia</div>
+        <span class="muted" id="paperHistorySummary">Zilizofungwa: 0</span>
+      </div>
+      <div id="paperTradeBox" class="stat-box">
+        <span class="k">Hakuna Paper Trade iliyo wazi sasa hivi.</span>
+        <div class="v muted" style="font-size:0.82rem;">Bonyeza "Anza Paper Trade" kwenye chati ili kuanza ufuatiliaji wa PnL & Breakeven.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGNAL JOURNAL / WIN-RATE & BACKUP -->
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">Daftari la Signal & Real Win-Rate Tracker</div>
+        <div class="muted" id="winRateStats">Jumla: 0 | TP Hits: 0 | SL Hits: 0 | Win-Rate: 0%</div>
+      </div>
+      <div class="row-flex">
+        <button id="btnRefreshJournal">Hakiki Bei Sasa</button>
+        <button id="btnExportCsv">Pakua CSV</button>
+        <button id="btnExportJson">Pakua JSON</button>
+        <button id="btnImportJson">Pakia JSON</button>
+        <input id="importJsonFile" type="file" accept=".json,application/json" style="display:none;" />
+        <button class="danger" id="btnClearJournal">Futa Daftari</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Muda</th>
+            <th>Jozi (TF)</th>
+            <th>Signal</th>
+            <th>Entry</th>
+            <th>SL</th>
+            <th>TP1 / TP2 / TP3</th>
+            <th>Bei Ya Sasa</th>
+            <th>Hali</th>
+            <th>Kitendo</th>
+          </tr>
+        </thead>
+        <tbody id="journalBody">
+          <tr><td colspan="9" class="muted">Hakuna signal zilizohifadhiwa bado.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  const STATE = {
+    symbol: "BTCUSDT",
+    timeframe: "15m",
+    candles: [],
+    ticker: null,
+    book: null,
+    futures: null,
+    mtf: {},
+    signal: null,
+    scanResults: [],
+    topPick: null,
+    scanning: false,
+    soundOn: true,
+    wakeLock: null,
+    scanTimer: null,
+    marketTimer: null,
+    scanEnabled: true,
+    isPageVisible: !document.hidden,
+    cache: new Map(),
+    cacheTtlMs: 25000,
+    rateQueue: Promise.resolve(),
+    lastRateTs: 0,
+    minRequestGapMs: 135,
+    visionDataUrl: null,
+    visionBias: null,
+    paperTrade: JSON.parse(localStorage.getItem("chuma_paper_trade") || "null"),
+    paperHistory: JSON.parse(localStorage.getItem("chuma_paper_history") || "[]"),
+    journal: JSON.parse(localStorage.getItem("chuma_signal_journal") || "[]"),
+    config: JSON.parse(localStorage.getItem("chuma_config") || "{}")
+  };
+
+  // Restore saved config
+  if (STATE.config.capital) $("capitalInput").value = STATE.config.capital;
+  if (STATE.config.risk) $("riskInput").value = STATE.config.risk;
+  if (STATE.config.watchlist) $("watchlistInput").value = STATE.config.watchlist;
+  if (STATE.config.tgToken) $("tgToken").value = STATE.config.tgToken;
+  if (STATE.config.tgChatId) $("tgChatId").value = STATE.config.tgChatId;
+  if (STATE.config.webhookUrl) $("webhookUrl").value = STATE.config.webhookUrl;
+  if (STATE.config.autoDispatch) $("autoDispatchCheck").checked = !!STATE.config.autoDispatch;
+  if (typeof STATE.config.autoSniper === "boolean") $("autoSniperDispatch").checked = STATE.config.autoSniper;
+
+  function saveConfig() {
+    STATE.config = {
+      capital: $("capitalInput").value,
+      risk: $("riskInput").value,
+      watchlist: $("watchlistInput").value,
+      tgToken: $("tgToken").value.trim(),
+      tgChatId: $("tgChatId").value.trim(),
+      webhookUrl: $("webhookUrl").value.trim(),
+      autoDispatch: $("autoDispatchCheck").checked,
+      autoSniper: $("autoSniperDispatch").checked
+    };
+    localStorage.setItem("chuma_config", JSON.stringify(STATE.config));
+  }
+
+  function resetConfig() {
+    localStorage.removeItem("chuma_config");
+    STATE.config = {};
+    $("tgToken").value = "";
+    $("tgChatId").value = "";
+    $("webhookUrl").value = "";
+    $("autoDispatchCheck").checked = false;
+    $("webhookStatus").textContent = "Imefutwa";
+    $("webhookStatus").className = "pill";
+  }
+
+  function playChime(freq = 900, duration = 0.2) {
+    if (!STATE.soundOn || !STATE.isPageVisible) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.13, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch (_) {}
+  }
+
+  function updateCacheBadge() {
+    $("btnCacheInfo").textContent = `Cache: ${STATE.cache.size}`;
+  }
+
+  async function smartFetch(url, { ttl = STATE.cacheTtlMs, bypassCache = false } = {}) {
+    const now = Date.now();
+    if (!bypassCache && STATE.cache.has(url)) {
+      const entry = STATE.cache.get(url);
+      if (now - entry.ts < ttl) {
+        updateCacheBadge();
+        return entry.data;
+      }
+    }
+
+    STATE.rateQueue = STATE.rateQueue.then(async () => {
+      const elapsed = Date.now() - STATE.lastRateTs;
+      if (elapsed < STATE.minRequestGapMs) {
+        await new Promise((r) => setTimeout(r, STATE.minRequestGapMs - elapsed));
+      }
+      STATE.lastRateTs = Date.now();
+    });
+    await STATE.rateQueue;
+
+    const res = await fetch(url);
+    if (res.status === 429) {
+      $("statusPill").textContent = "RATE 429";
+      $("statusPill").className = "pill red";
+      throw new Error("API Rate Limit (HTTP 429) — subiri sekunde chache.");
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    STATE.cache.set(url, { ts: Date.now(), data });
+    if (STATE.cache.size > 140) {
+      STATE.cache.delete(STATE.cache.keys().next().value);
+    }
+    updateCacheBadge();
+    $("statusPill").textContent = STATE.isPageVisible ? "LIVE" : "PAUSED";
+    $("statusPill").className = STATE.isPageVisible ? "pill green" : "pill amber";
+    return data;
+  }
+
+  // Technical Indicators
+  function calcEMA(values, period) {
+    if (values.length < period) return [];
+    const k = 2 / (period + 1);
+    const out = [];
+    let ema = values.slice(0, period).reduce((a, b) => a + b, 0) / period;
+    for (let i = 0; i < values.length; i++) {
+      if (i < period - 1) out.push(null);
+      else if (i === period - 1) out.push(ema);
+      else {
+        ema = values[i] * k + ema * (1 - k);
+        out.push(ema);
+      }
+    }
+    return out;
+  }
+
+  function calcRSI(values, period = 14) {
+    if (values.length <= period) return 50;
+    let gains = 0, losses = 0;
+    for (let i = 1; i <= period; i++) {
+      const diff = values[i] - values[i - 1];
+      if (diff >= 0) gains += diff; else losses -= diff;
+    }
+    let avgGain = gains / period, avgLoss = losses / period;
+    for (let i = period + 1; i < values.length; i++) {
+      const diff = values[i] - values[i - 1];
+      avgGain = (avgGain * (period - 1) + (diff > 0 ? diff : 0)) / period;
+      avgLoss = (avgLoss * (period - 1) + (diff < 0 ? -diff : 0)) / period;
+    }
+    if (avgLoss === 0) return 100;
+    return 100 - 100 / (1 + avgGain / avgLoss);
+  }
+
+  function calcMACD(values) {
+    const ema12 = calcEMA(values, 12);
+    const ema26 = calcEMA(values, 26);
+    const macdLine = values.map((_, i) => (ema12[i] != null && ema26[i] != null ? ema12[i] - ema26[i] : null));
+    const validMacd = macdLine.filter((v) => v != null);
+    const signalArr = calcEMA(validMacd, 9);
+    const lastMacd = validMacd[validMacd.length - 1] || 0;
+    const lastSig = signalArr[signalArr.length - 1] || 0;
+    return { macd: lastMacd, signal: lastSig, hist: lastMacd - lastSig };
+  }
+
+  function calcATR(candles, period = 14) {
+    if (candles.length < period + 1) return 0;
+    const trs = [];
+    for (let i = 1; i < candles.length; i++) {
+      const h = candles[i].high, l = candles[i].low, pc = candles[i - 1].close;
+      trs.push(Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc)));
+    }
+    return trs.slice(-period).reduce((a, b) => a + b, 0) / period;
+  }
+
+  function analyzeSeries(candles) {
+    const closes = candles.map((c) => c.close);
+    const vols = candles.map((c) => c.volume);
+    const last = closes[closes.length - 1];
+
+    const ema9 = calcEMA(closes, 9).at(-1) || last;
+    const ema21 = calcEMA(closes, 21).at(-1) || last;
+    const ema50 = calcEMA(closes, 50).at(-1) || last;
+    const rsi = calcRSI(closes, 14);
+    const macd = calcMACD(closes);
+    const atr = calcATR(candles, 14);
+
+    const prevVols = vols.slice(-21, -1);
+    const avgVol = prevVols.length ? prevVols.reduce((a, b) => a + b, 0) / prevVols.length : 1;
+    const volSpike = avgVol > 0 ? (vols.at(-1) || avgVol) / avgVol : 1;
+
+    let bullScore = 0, bearScore = 0;
+    const bullReasons = [], bearReasons = [];
+
+    if (last > ema21 && ema9 > ema21) { bullScore += 26; bullReasons.push("EMA9>EMA21"); }
+    if (last < ema21 && ema9 < ema21) { bearScore += 26; bearReasons.push("EMA9<EMA21"); }
+    if (ema21 > ema50) { bullScore += 20; bullReasons.push("Trend BULL"); }
+    if (ema21 < ema50) { bearScore += 20; bearReasons.push("Trend BEAR"); }
+
+    if (rsi < 35) { bullScore += 18; bullReasons.push(`RSI ${rsi.toFixed(0)} Oversold`); }
+    else if (rsi >= 49 && rsi <= 70 && last > ema21) { bullScore += 15; bullReasons.push(`RSI ${rsi.toFixed(0)} Bullish`); }
+
+    if (rsi > 65) { bearScore += 18; bearReasons.push(`RSI ${rsi.toFixed(0)} Overbought`); }
+    else if (rsi <= 51 && rsi >= 30 && last < ema21) { bearScore += 15; bearReasons.push(`RSI ${rsi.toFixed(0)} Bearish`); }
+
+    if (macd.hist > 0 && macd.macd > macd.signal) { bullScore += 16; bullReasons.push("MACD+"); }
+    if (macd.hist < 0 && macd.macd < macd.signal) { bearScore += 16; bearReasons.push("MACD-"); }
+
+    if (volSpike >= 1.45) {
+      const vb = Math.min(14, Math.round((volSpike - 1) * 14));
+      if (last >= (closes.at(-2) || last)) { bullScore += vb; bullReasons.push(`Vol ${volSpike.toFixed(1)}x`); }
+      else { bearScore += vb; bearReasons.push(`Vol ${volSpike.toFixed(1)}x`); }
+    }
+
+    const recentHigh = Math.max(...candles.slice(-21, -1).map((c) => c.high));
+    const recentLow = Math.min(...candles.slice(-21, -1).map((c) => c.low));
+    if (last >= recentHigh * 0.999) { bullScore += 12; bullReasons.push("Breakout"); }
+    if (last <= recentLow * 1.001) { bearScore += 12; bearReasons.push("Breakdown"); }
+
+    const isBuy = bullScore >= bearScore;
+    const side = isBuy ? "BUY / LONG" : "SELL / SHORT";
+    const dirShort = isBuy ? "LONG" : "SHORT";
+    const rawConf = Math.min(99, Math.max(45, isBuy ? bullScore : bearScore));
+    const safeAtr = atr > 0 ? atr : last * 0.008;
+
+    let entry = last, sl, tp1, tp2, tp3;
+    if (isBuy) {
+      sl = Math.max(0.000001, entry - safeAtr * 1.5);
+      const risk = Math.max(entry - sl, entry * 0.002);
+      tp1 = entry + risk * 1.2;
+      tp2 = entry + risk * 2.2;
+      tp3 = entry + risk * 3.5;
+    } else {
+      sl = entry + safeAtr * 1.5;
+      const risk = Math.max(sl - entry, entry * 0.002);
+      tp1 = Math.max(0.000001, entry - risk * 1.2);
+      tp2 = Math.max(0.000001, entry - risk * 2.2);
+      tp3 = Math.max(0.000001, entry - risk * 3.5);
+    }
+
+    const reasonList = isBuy ? bullReasons : bearReasons;
+    const reasonText = reasonList.length ? reasonList.slice(0, 3).join(" • ") : "Mwelekeo wa wastani";
+
+    return { side, dirShort, confidence: rawConf, rsi, macd, ema9, ema21, ema50, atr: safeAtr, volSpike, reasonText, entry, sl, tp1, tp2, tp3 };
+  }
+
+  function fmtPrice(p) {
+    if (p == null || Number.isNaN(p)) return "—";
+    if (p >= 1000) return "$" + p.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (p >= 1) return "$" + p.toFixed(4);
+    return "$" + p.toFixed(6);
+  }
+
+  async function loadKlines(symbol, interval, limit = 180) {
+    const url = `https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`;
+    const raw = await smartFetch(url);
+    return raw.map((k) => ({
+      time: k[0],
+      open: parseFloat(k[1]),
+      high: parseFloat(k[2]),
+      low: parseFloat(k[3]),
+      close: parseFloat(k[4]),
+      volume: parseFloat(k[5])
+    }));
+  }
+
+  async function loadFullMarket(symbol, interval) {
+    const [candles, ticker, book, fundingArr, oiData] = await Promise.all([
+      loadKlines(symbol, interval, 180),
+      smartFetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${symbol}`),
+      smartFetch(`https://api.binance.com/api/v3/depth?symbol=${symbol}&limit=20`).catch(() => null),
+      smartFetch(`https://fapi.binance.com/fapi/v1/fundingRate?symbol=${symbol}&limit=1`).catch(() => []),
+      smartFetch(`https://fapi.binance.com/fapi/v1/openInterest?symbol=${symbol}`).catch(() => null)
+    ]);
+
+    const tfs = ["15m", "1h", "4h", "1d"];
+    const mtfResults = {};
+    await Promise.all(
+      tfs.map(async (tf) => {
+        try {
+          const c = tf === interval ? candles : await loadKlines(symbol, tf, 90);
+          const a = analyzeSeries(c);
+          mtfResults[tf] = a.dirShort === "LONG" ? "BULL" : "BEAR";
+        } catch (_) {
+          mtfResults[tf] = "—";
+        }
+      })
+    );
+
+    const baseSig = analyzeSeries(candles);
+    const currentDir = baseSig.dirShort === "LONG" ? "BULL" : "BEAR";
+    const alignedCount = Object.values(mtfResults).filter((d) => d === currentDir).length;
+    const mtfBonus = alignedCount >= 3 ? 6 : alignedCount === 2 ? 0 : -10;
+    const finalConf = Math.min(99, Math.max(45, baseSig.confidence + mtfBonus));
+
+    STATE.candles = candles;
+    STATE.ticker = ticker;
+    STATE.book = book;
+    STATE.futures = {
+      funding: fundingArr && fundingArr[0] ? parseFloat(fundingArr[0].fundingRate) * 100 : null,
+      oi: oiData ? parseFloat(oiData.openInterest) : null
+    };
+    STATE.mtf = mtfResults;
+    STATE.signal = { ...baseSig, confidence: finalConf, alignedCount };
+
+    renderAll();
+    updatePaperTrade();
+    checkAutoDispatch();
+  }
+
+  function drawChart() {
+    const canvas = $("chartCanvas");
+    const ctx = canvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(300, rect.width * dpr);
+    canvas.height = Math.max(220, rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const w = rect.width, h = rect.height;
+    ctx.clearRect(0, 0, w, h);
+    if (!STATE.candles.length) return;
+
+    const visible = STATE.candles.slice(-80);
+    const highs = visible.map((c) => c.high);
+    const lows = visible.map((c) => c.low);
+    const sig = STATE.signal;
+    if (sig) {
+      highs.push(sig.tp1, sig.tp2, sig.sl);
+      lows.push(sig.tp1, sig.tp2, sig.sl);
+    }
+
+    const maxP = Math.max(...highs), minP = Math.min(...lows);
+    const padTop = 18, padBot = 24, padRight = 68;
+    const plotW = w - padRight, plotH = h - padTop - padBot;
+    const range = Math.max(maxP - minP, 1e-8);
+    const yForPrice = (p) => padTop + ((maxP - p) / range) * plotH;
+
+    ctx.strokeStyle = "#152236";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = padTop + (plotH / 4) * i;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(plotW, y);
+      ctx.stroke();
+
+      const priceLabel = maxP - (range / 4) * i;
+      ctx.fillStyle = "#7f94b5";
+      ctx.font = "11px monospace";
+      ctx.fillText(priceLabel >= 1 ? priceLabel.toFixed(2) : priceLabel.toFixed(5), plotW + 6, y + 4);
+    }
+
+    const step = plotW / visible.length;
+    const bodyW = Math.max(2, step * 0.62);
+    visible.forEach((c, idx) => {
+      const xCenter = idx * step + step / 2;
+      const isBull = c.close >= c.open;
+      ctx.strokeStyle = isBull ? "#10b981" : "#ef4444";
+      ctx.fillStyle = isBull ? "#10b981" : "#ef4444";
+
+      ctx.beginPath();
+      ctx.moveTo(xCenter, yForPrice(c.high));
+      ctx.lineTo(xCenter, yForPrice(c.low));
+      ctx.stroke();
+
+      const yOpen = yForPrice(c.open), yClose = yForPrice(c.close);
+      ctx.fillRect(xCenter - bodyW / 2, Math.min(yOpen, yClose), bodyW, Math.max(1.5, Math.abs(yClose - yOpen)));
+    });
+
+    const drawLevelLine = (price, label, color, dash = [5, 4]) => {
+      if (!price || Number.isNaN(price)) return;
+      const y = yForPrice(price);
+      if (y < padTop || y > padTop + plotH) return;
+      ctx.save();
+      ctx.setLineDash(dash);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(plotW, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = color;
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText(label, 8, y - 4);
+      ctx.restore();
+    };
+
+    if (sig) {
+      drawLevelLine(sig.entry, `ENTRY ${fmtPrice(sig.entry)}`, "#38bdf8", []);
+      drawLevelLine(sig.sl, `SL ${fmtPrice(sig.sl)}`, "#ef4444");
+      drawLevelLine(sig.tp1, `TP1 ${fmtPrice(sig.tp1)}`, "#10b981");
+      drawLevelLine(sig.tp2, `TP2 ${fmtPrice(sig.tp2)}`, "#34d399");
+    }
+  }
+
+  function renderAll() {
+    const sig = STATE.signal;
+    const t = STATE.ticker;
+    const lastPrice = t ? parseFloat(t.lastPrice) : STATE.candles.at(-1)?.close || 0;
+    const chg = t ? parseFloat(t.priceChangePercent) : 0;
+
+    $("chartTitle").textContent = `${STATE.symbol} • ${STATE.timeframe}`;
+    $("livePrice").textContent = fmtPrice(lastPrice);
+    $("change24h").textContent = `24h: ${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%`;
+    $("change24h").className = `pill ${chg >= 0 ? "green" : "red"}`;
+    $("lastUpdate").textContent = `Imesasishwa: ${new Date().toLocaleTimeString()} • Mishumaa ${STATE.candles.length}`;
+
+    const volRatio = sig && lastPrice ? (sig.atr / lastPrice) * 100 : 0;
+    $("newsShieldBox").innerHTML = volRatio > 2.2
+      ? `<strong>News Shield (TAHADHARI):</strong> Tete la soko liko juu (${volRatio.toFixed(2)}% ATR). Hakiki kalenda ya CPI/FOMC/NFP au punguza ukubwa wa nafasi.`
+      : `<strong>News Shield:</strong> Kiwango cha tete ni cha wastani (${volRatio.toFixed(2)}% ATR). Endelea kuhakiki habari kuu kabla ya kuingia.`;
+
+    if (sig) {
+      const isBuy = sig.dirShort === "LONG";
+      $("lvlSide").textContent = sig.side;
+      $("lvlSide").style.color = isBuy ? "var(--green)" : "var(--red)";
+      $("lvlEntry").textContent = fmtPrice(sig.entry);
+      $("lvlSl").textContent = fmtPrice(sig.sl);
+      $("lvlTp12").textContent = `${fmtPrice(sig.tp1)} / ${fmtPrice(sig.tp2)}`;
+      $("lvlTp3").textContent = `${fmtPrice(sig.tp3)} (1:2.2)`;
+
+      $("confBadge").textContent = `Confluence: ${sig.confidence}%`;
+      $("confBadge").className = `pill ${sig.confidence >= 82 ? "green" : sig.confidence >= 68 ? "amber" : "red"}`;
+      $("confBar").style.width = `${sig.confidence}%`;
+      $("signalSummary").textContent = `Uwiano MTF: ${sig.alignedCount}/4 • ${sig.reasonText}`;
+
+      $("indRsiMacd").textContent = `RSI ${sig.rsi.toFixed(1)} | H ${sig.macd.hist >= 0 ? "+" : ""}${sig.macd.hist.toFixed(4)}`;
+      $("indEma").textContent = `${fmtPrice(sig.ema9)} / ${fmtPrice(sig.ema21)}`;
+    }
+
+    const tfs = ["15m", "1h", "4h", "1d"];
+    $("mtfGrid").innerHTML = tfs.map((tf) => {
+      const d = STATE.mtf[tf] || "—";
+      const cls = d === "BULL" ? "green" : d === "BEAR" ? "red" : "";
+      return `<div class="mtf-item"><span class="tf">${tf}</span><div class="dir ${cls ? `pill ${cls}` : ""}">${d}</div></div>`;
+    }).join("");
+
+    if (STATE.book && STATE.book.bids?.length && STATE.book.asks?.length) {
+      const bidVol = STATE.book.bids.reduce((s, r) => s + parseFloat(r[1]), 0);
+      const askVol = STATE.book.asks.reduce((s, r) => s + parseFloat(r[1]), 0);
+      const ratio = ((bidVol / (bidVol + askVol)) * 100).toFixed(1);
+      $("indBook").textContent = `${ratio}% Bids / ${(100 - ratio).toFixed(1)}% Asks`;
+    } else {
+      $("indBook").textContent = "—";
+    }
+
+    if (STATE.futures) {
+      const fStr = STATE.futures.funding != null ? `${STATE.futures.funding >= 0 ? "+" : ""}${STATE.futures.funding.toFixed(4)}%` : "—";
+      const oiStr = STATE.futures.oi != null ? Math.round(STATE.futures.oi).toLocaleString() : "—";
+      $("indFutures").textContent = `${fStr} | OI ${oiStr}`;
+    }
+
+    updateSizing();
+    drawChart();
+  }
+
+  function updateSizing() {
+    const cap = parseFloat($("capitalInput").value) || 1000;
+    const riskPct = parseFloat($("riskInput").value) || 1.5;
+    const sig = STATE.signal;
+    if (!sig || !sig.entry || !sig.sl) return;
+
+    const maxLoss = cap * (riskPct / 100);
+    const dist = Math.abs(sig.entry - sig.sl);
+    const distPct = Math.max(0.1, (dist / sig.entry) * 100);
+    const posUsdt = dist > 0 ? maxLoss / (dist / sig.entry) : 0;
+    const recLev = Math.min(25, Math.max(1, Math.round(10 / distPct)));
+
+    $("sizingOutput").innerHTML = `
+      <span class="k">Max Risk: <strong>$${maxLoss.toFixed(2)}</strong> • Umbali SL: <strong>${distPct.toFixed(2)}%</strong></span>
+      <div class="v">Nafasi: $${posUsdt.toFixed(2)} • Lev Inayopendekezwa: ${recLev}x</div>
+    `;
+  }
+
+  // AI Market Scanner Agent
+  function appendAgentFeed(item) {
+    const div = document.createElement("div");
+    div.className = "feed-item";
+    const isLong = item.dirShort === "LONG";
+    div.innerHTML = `
+      <div class="feed-top">
+        <strong>${item.sym} • <span style="color:${isLong ? "var(--green)" : "var(--red)"}">${item.dirShort}</span> (${STATE.timeframe})</strong>
+        <span class="pill ${item.confidence >= 82 ? "green" : "amber"}">AI ${item.confidence}</span>
+      </div>
+      <div>${item.reasonText}</div>
+      <div class="muted" style="margin-top:3px;">Entry ${fmtPrice(item.entry)} | SL ${fmtPrice(item.sl)} | TP1 ${fmtPrice(item.tp1)}</div>
+    `;
+    $("agentFeed").prepend(div);
+    while ($("agentFeed").children.length > 35) {
+      $("agentFeed").removeChild($("agentFeed").lastChild);
+    }
+    $("feedCountPill").textContent = `${$("agentFeed").children.length} Ripoti`;
+  }
+
+  function renderScannerTable() {
+    const dirFilter = $("scanDirFilter").value;
+    const minScore = parseInt($("minScoreFilter").value, 10) || 0;
+    const filtered = STATE.scanResults.filter((r) => {
+      if (dirFilter !== "ALL" && r.dirShort !== dirFilter) return false;
+      return r.confidence >= minScore;
+    });
+
+    $("kpiMatched").textContent = String(filtered.length);
+
+    if (!filtered.length) {
+      $("scannerBody").innerHTML = `<tr><td colspan="8" class="muted">Hakuna jozi zilizovuka kichujio (${dirFilter} / AI ${minScore}+) sasa hivi.</td></tr>`;
+      return;
+    }
+
+    $("scannerBody").innerHTML = filtered.map((r) => {
+      const isBuy = r.dirShort === "LONG";
+      return `
+        <tr>
+          <td><strong>${r.sym}</strong></td>
+          <td>${fmtPrice(r.price)}</td>
+          <td><span class="pill ${isBuy ? "green" : "red"}">${r.dirShort}</span></td>
+          <td><strong>${r.confidence}/100</strong></td>
+          <td>${r.volSpike.toFixed(1)}x</td>
+          <td>${fmtPrice(r.entry)} / ${fmtPrice(r.sl)} / ${fmtPrice(r.tp1)}</td>
+          <td class="muted">${r.reasonText}</td>
+          <td><button onclick="window.selectPair('${r.sym}')">Chati</button></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  let lastSniperKey = "";
+  async function runAutoScan() {
+    if (STATE.scanning) return;
+    STATE.scanning = true;
+    saveConfig();
+
+    const list = $("watchlistInput").value
+      .split(",")
+      .map((s) => s.trim().toUpperCase())
+      .filter(Boolean)
+      .slice(0, 18);
+
+    const rows = [];
+    $("scanProgressBar").style.width = "0%";
+
+    for (let i = 0; i < list.length; i++) {
+      const sym = list[i];
+      $("scanProgressText").textContent = `AI Agent anachanganua ${sym} (${i + 1}/${list.length})...`;
+      $("scanProgressBar").style.width = `${Math.round(((i + 1) / list.length) * 100)}%`;
+      try {
+        const c = await loadKlines(sym, STATE.timeframe, 75);
+        const a = analyzeSeries(c);
+        rows.push({ sym, price: c.at(-1).close, ...a });
+      } catch (_) {}
+    }
+
+    rows.sort((a, b) => b.confidence - a.confidence);
+    STATE.scanResults = rows;
+    STATE.topPick = rows[0] || null;
+
+    $("kpiScanned").textContent = String(list.length);
+    $("kpiLastRun").textContent = new Date().toLocaleTimeString();
+
+    if (STATE.topPick) {
+      const top = STATE.topPick;
+      $("kpiTopPick").textContent = `${top.sym} (${top.confidence})`;
+      $("topPickBanner").style.display = "block";
+      $("topPickBanner").innerHTML = `<strong>Top AI Market Pick (${STATE.timeframe}):</strong> ${top.sym} — <strong>${top.dirShort}</strong> (Score ${top.confidence}/100) • Entry ${fmtPrice(top.entry)} • SL ${fmtPrice(top.sl)} • TP1 ${fmtPrice(top.tp1)} • ${top.reasonText}`;
+      appendAgentFeed(top);
+
+      if (top.confidence >= 82) {
+        playChime(top.dirShort === "LONG" ? 960 : 620, 0.2);
+        const sniperKey = `${top.sym}_${STATE.timeframe}_${top.dirShort}_${top.confidence}`;
+        if ($("autoSniperDispatch").checked && sniperKey !== lastSniperKey) {
+          lastSniperKey = sniperKey;
+          dispatchCustomPayload(
+            `CHUMA AI SNIPER PICK\nJozi: ${top.sym} (${STATE.timeframe})\nSignal: ${top.side} | AI Score: ${top.confidence}/100\nEntry: ${fmtPrice(top.entry)} | SL: ${fmtPrice(top.sl)} | TP1: ${fmtPrice(top.tp1)}\nSababu: ${top.reasonText}`,
+            { source: "ChumaAIScanner", symbol: top.sym, timeframe: STATE.timeframe, pick: top }
+          );
+        }
+      }
+    } else {
+      $("kpiTopPick").textContent = "—";
+      $("topPickBanner").style.display = "none";
+    }
+
+    renderScannerTable();
+    $("scanProgressText").textContent = `Scani imekamilika (${STATE.timeframe}) • ${list.length} jozi zimekaguliwa.`;
+    STATE.scanning = false;
+  }
+
+  window.selectPair = (sym) => {
+    $("symbolInput").value = sym;
+    STATE.symbol = sym;
+    loadFullMarket(STATE.symbol, STATE.timeframe).catch(() => {});
+  };
+
+  function copyBestPick() {
+    if (!STATE.topPick) return;
+    const t = STATE.topPick;
+    const txt = `${t.sym} (${STATE.timeframe}) ${t.dirShort} | AI Score ${t.confidence}/100 | Entry: ${fmtPrice(t.entry)} | SL: ${fmtPrice(t.sl)} | TP1: ${fmtPrice(t.tp1)} | TP2: ${fmtPrice(t.tp2)} | ${t.reasonText}`;
+    navigator.clipboard?.writeText(txt).catch(() => {});
+    $("scanProgressText").textContent = `Imenakiliwa: ${t.sym} ${t.dirShort}`;
+  }
+
+  // DEX New Tokens + GoPlus Security
+  async function loadNewTokens() {
+    const chain = $("chainFilter").value;
+    $("newTokensBody").innerHTML = `<tr><td colspan="5" class="muted">Inavuta token mpya za ${chain} na kukagua usalama...</td></tr>`;
+    try {
+      const data = await smartFetch(`https://api.dexscreener.com/latest/dex/search?q=${chain}`, { ttl: 45000 });
+      const pairs = (data.pairs || [])
+        .filter((p) => p.chainId === chain && p.baseToken?.address)
+        .slice(0, 8);
+
+      if (!pairs.length) {
+        $("newTokensBody").innerHTML = `<tr><td colspan="5" class="muted">Hakuna token mpya zilizopatikana kwa mtandao huu sasa.</td></tr>`;
+        return;
+      }
+
+      const chainIdMap = { ethereum: "1", bsc: "56", base: "8453", solana: null };
+      const gpChain = chainIdMap[chain];
+      let gpMap = {};
+
+      if (gpChain) {
+        const addrs = pairs.map((p) => p.baseToken.address.toLowerCase()).join(",");
+        const gpRes = await smartFetch(`https://api.gopluslabs.io/api/v1/token_security/${gpChain}?contract_addresses=${addrs}`, { ttl: 60000 }).catch(() => null);
+        if (gpRes && gpRes.result) gpMap = gpRes.result;
+      }
+
+      $("newTokensBody").innerHTML = pairs.map((p) => {
+        const addr = p.baseToken.address.toLowerCase();
+        const sec = gpMap[addr];
+        let badge = `<span class="pill amber">Kagua</span>`;
+        if (sec) {
+          if (sec.is_honeypot === "1") badge = `<span class="pill red">HONEYPOT</span>`;
+          else if (sec.is_mintable === "1") badge = `<span class="pill amber">MINTABLE</span>`;
+          else badge = `<span class="pill green">SAFE</span>`;
+        } else if (chain === "solana") {
+          badge = `<span class="pill">SOL DEX</span>`;
+        }
+        const liq = p.liquidity?.usd ? "$" + Number(p.liquidity.usd).toLocaleString(undefined, { maximumFractionDigits: 0 }) : "—";
+        const chg = p.priceChange?.h24 ?? 0;
+        return `
+          <tr>
+            <td><strong>${p.baseToken.symbol}</strong> <span class="muted">${p.baseToken.name?.slice(0, 12) || ""}</span></td>
+            <td>${fmtPrice(parseFloat(p.priceUsd || 0))}</td>
+            <td>${liq}</td>
+            <td class="${chg >= 0 ? "green" : "red"}">${chg >= 0 ? "+" : ""}${chg}%</td>
+            <td>${badge}</td>
+          </tr>
+        `;
+      }).join("");
+    } catch (err) {
+      $("newTokensBody").innerHTML = `<tr><td colspan="5" class="muted">${err.message}</td></tr>`;
+    }
+  }
+
+  // AI Chat & Vision
+  function detectImageColorBias(dataUrl) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement("canvas");
+          const ctx = c.getContext("2d");
+          c.width = 64;
+          c.height = 64;
+          ctx.drawImage(img, 0, 0, 64, 64);
+          const px = ctx.getImageData(0, 0, 64, 64).data;
+          let greenHits = 0, redHits = 0;
+          for (let i = 0; i < px.length; i += 4) {
+            const r = px[i], g = px[i + 1], b = px[i + 2];
+            if (g > r + 28 && g > b + 15) greenHits++;
+            else if (r > g + 28 && r > b + 15) redHits++;
+          }
+          if (greenHits > redHits * 1.15) resolve("Mwelekeo mwingi wa kijani (BULLISH bias)");
+          else if (redHits > greenHits * 1.15) resolve("Mwelekeo mwingi wa nyekundu (BEARISH bias)");
+          else resolve("Mchanganyiko wa kijani na nyekundu (CONSOLIDATION)");
+        } catch (_) {
+          resolve("Uchambuzi wa rangi haukupatikana");
+        }
+      };
+      img.onerror = () => resolve("Picha haikuweza kusomwa");
+      img.src = dataUrl;
+    });
+  }
+
+  function appendChat(role, text) {
+    const div = document.createElement("div");
+    div.className = `msg ${role}`;
+    div.textContent = text;
+    $("chatBox").appendChild(div);
+    $("chatBox").scrollTop = $("chatBox").scrollHeight;
+  }
+
+  async function askChumaAi() {
+    const prompt = $("aiPromptInput").value.trim();
+    if (!prompt && !STATE.visionDataUrl) return;
+
+    const matchSym = prompt.toUpperCase().match(/\b([A-Z]{2,10}USDT)\b/);
+    let targetSig = STATE.signal;
+    let targetSym = STATE.symbol;
+
+    if (matchSym && matchSym[1] !== STATE.symbol) {
+      targetSym = matchSym[1];
+      try {
+        const c = await loadKlines(targetSym, STATE.timeframe, 120);
+        targetSig = analyzeSeries(c);
+      } catch (_) {}
+    }
+
+    appendChat("user", prompt || "[Ametuma picha ya chati]");
+    $("aiPromptInput").value = "";
+
+    let reply = "";
+    if (STATE.visionDataUrl) {
+      const bias = STATE.visionBias || await detectImageColorBias(STATE.visionDataUrl);
+      reply += `Chart Vision (${targetSym} • ${STATE.timeframe}):\n• Rangi za chati: ${bias}\n• Viashiria: ${targetSig?.side || "UNAOJENGWA"} (${targetSig?.confidence || 75}%).\n\n`;
+    }
+
+    if (targetSig) {
+      reply += `Uchambuzi wa ${targetSym} (${STATE.timeframe}):\n` +
+        `• Signal: ${targetSig.side} (Score ${targetSig.confidence}%)\n` +
+        `• Entry: ${fmtPrice(targetSig.entry)} | SL: ${fmtPrice(targetSig.sl)}\n` +
+        `• TP1: ${fmtPrice(targetSig.tp1)} • TP2: ${fmtPrice(targetSig.tp2)} • TP3: ${fmtPrice(targetSig.tp3)}\n` +
+        `• RSI: ${targetSig.rsi.toFixed(1)} | Sababu: ${targetSig.reasonText}`;
+    } else {
+      reply += "Chagua jozi kama BTCUSDT au SOLUSDT kwanza.";
+    }
+
+    appendChat("ai", reply);
+  }
+
+  // Telegram & Webhook Dispatcher
+  async function dispatchCustomPayload(text, jsonPayload) {
+    saveConfig();
+    const { tgToken, tgChatId, webhookUrl } = STATE.config;
+    const tasks = [];
+
+    if (tgToken && tgChatId) {
+      tasks.push(
+        fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: tgChatId, text })
+        })
+      );
+    }
+
+    if (webhookUrl) {
+      tasks.push(
+        fetch(webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...jsonPayload, text, timestamp: new Date().toISOString() })
+        })
+      );
+    }
+
+    if (!tasks.length) {
+      $("webhookStatus").textContent = "Weka Token/Webhook";
+      $("webhookStatus").className = "pill amber";
+      return;
+    }
+
+    try {
+      await Promise.all(tasks);
+      $("webhookStatus").textContent = "Imetumwa";
+      $("webhookStatus").className = "pill green";
+    } catch (_) {
+      $("webhookStatus").textContent = "Imeshindwa";
+      $("webhookStatus").className = "pill red";
+    }
+  }
+
+  async function dispatchSignal(isTest = false) {
+    const sig = STATE.signal;
+    if (!sig && !isTest) return;
+    const text = isTest
+      ? `Chuma Signal Pro Test: Mfumo uko hai (${new Date().toLocaleTimeString()}).`
+      : `CHUMA SIGNAL PRO\nJozi: ${STATE.symbol} (${STATE.timeframe})\nSignal: ${sig.side} | Conf: ${sig.confidence}%\nEntry: ${fmtPrice(sig.entry)}\nSL: ${fmtPrice(sig.sl)}\nTP1: ${fmtPrice(sig.tp1)} | TP2: ${fmtPrice(sig.tp2)}`;
+
+    await dispatchCustomPayload(text, {
+      source: "ChumaSignalPro",
+      symbol: STATE.symbol,
+      timeframe: STATE.timeframe,
+      signal: sig
+    });
+  }
+
+  let lastDispatchedKey = "";
+  function checkAutoDispatch() {
+    if (!$("autoDispatchCheck").checked || !STATE.signal) return;
+    if (STATE.signal.confidence < 80) return;
+    const key = `${STATE.symbol}_${STATE.timeframe}_${STATE.signal.side}_${STATE.signal.confidence}`;
+    if (key !== lastDispatchedKey) {
+      lastDispatchedKey = key;
+      dispatchSignal(false);
+    }
+  }
+
+  // Paper Trade
+  function renderPaperHistorySummary() {
+    const wins = STATE.paperHistory.filter((x) => x.pnlPct >= 0).length;
+    $("paperHistorySummary").textContent = `Zilizofungwa: ${STATE.paperHistory.length} | Faida: ${wins}`;
+  }
+
+  function finalizePaperTrade(reason, exitPrice, pnlPct) {
+    const pt = STATE.paperTrade;
+    if (!pt) return;
+    STATE.paperHistory.unshift({
+      symbol: pt.symbol,
+      side: pt.side,
+      entry: pt.entry,
+      exitPrice,
+      pnlPct: Number(pnlPct.toFixed(2)),
+      reason,
+      closedAt: new Date().toLocaleTimeString()
+    });
+    STATE.paperHistory = STATE.paperHistory.slice(0, 30);
+    localStorage.setItem("chuma_paper_history", JSON.stringify(STATE.paperHistory));
+    STATE.paperTrade = null;
+    localStorage.removeItem("chuma_paper_trade");
+    renderPaperHistorySummary();
+    updatePaperTrade();
+  }
+
+  function startPaperTrade() {
+    const sig = STATE.signal;
+    if (!sig) return;
+    STATE.paperTrade = {
+      symbol: STATE.symbol,
+      side: sig.side,
+      entry: sig.entry,
+      sl: sig.sl,
+      tp1: sig.tp1,
+      tp2: sig.tp2,
+      breakevenMoved: false
+    };
+    localStorage.setItem("chuma_paper_trade", JSON.stringify(STATE.paperTrade));
+    updatePaperTrade();
+  }
+
+  function updatePaperTrade() {
+    renderPaperHistorySummary();
+    const pt = STATE.paperTrade;
+    if (!pt) {
+      $("paperTradeBox").innerHTML = `<span class="k">Hakuna Paper Trade iliyo wazi sasa hivi.</span><div class="v muted" style="font-size:0.82rem;">Bonyeza "Anza Paper Trade" kwenye chati ili kuanza ufuatiliaji.</div>`;
+      return;
+    }
+    const price = pt.symbol === STATE.symbol && STATE.candles.length ? STATE.candles.at(-1).close : pt.entry;
+    const isLong = pt.side.startsWith("BUY");
+    const pnlPct = isLong ? ((price - pt.entry) / pt.entry) * 100 : ((pt.entry - price) / pt.entry) * 100;
+
+    if (!pt.breakevenMoved && ((isLong && price >= pt.tp1) || (!isLong && price <= pt.tp1))) {
+      pt.sl = pt.entry;
+      pt.breakevenMoved = true;
+      localStorage.setItem("chuma_paper_trade", JSON.stringify(pt));
+    }
+
+    if ((isLong && price >= pt.tp2) || (!isLong && price <= pt.tp2)) {
+      finalizePaperTrade("TP2 HIT", price, pnlPct);
+      return;
+    }
+
+    if ((isLong && price <= pt.sl) || (!isLong && price >= pt.sl)) {
+      finalizePaperTrade(pt.breakevenMoved ? "BREAKEVEN SL" : "SL HIT", price, pnlPct);
+      return;
+    }
+
+    $("paperTradeBox").innerHTML = `
+      <span class="k">${pt.symbol} • ${pt.side} @ ${fmtPrice(pt.entry)} | SL: ${fmtPrice(pt.sl)} ${pt.breakevenMoved ? "(BREAKEVEN)" : ""}</span>
+      <div class="v ${pnlPct >= 0 ? "green" : "red"}">Bei: ${fmtPrice(price)} | PnL: ${pnlPct >= 0 ? "+" : ""}${pnlPct.toFixed(2)}% <button class="danger" style="padding:4px 8px; font-size:0.74rem; margin-left:8px;" onclick="window.closePaperTrade()">Funga</button></div>
+    `;
+  }
+
+  window.closePaperTrade = () => {
+    const pt = STATE.paperTrade;
+    if (!pt) return;
+    const price = pt.symbol === STATE.symbol && STATE.candles.length ? STATE.candles.at(-1).close : pt.entry;
+    const isLong = pt.side.startsWith("BUY");
+    const pnlPct = isLong ? ((price - pt.entry) / pt.entry) * 100 : ((pt.entry - price) / pt.entry) * 100;
+    finalizePaperTrade("MANUAL CLOSE", price, pnlPct);
+  };
+
+  // Journal & Win-Rate
+  function saveJournal() {
+    localStorage.setItem("chuma_signal_journal", JSON.stringify(STATE.journal));
+    renderJournal();
+  }
+
+  function addCurrentSignalToJournal() {
+    const sig = STATE.signal;
+    if (!sig) return;
+    STATE.journal.unshift({
+      id: Date.now(),
+      time: new Date().toLocaleTimeString(),
+      symbol: STATE.symbol,
+      tf: STATE.timeframe,
+      side: sig.side,
+      entry: sig.entry,
+      sl: sig.sl,
+      tp1: sig.tp1,
+      tp2: sig.tp2,
+      tp3: sig.tp3,
+      lastPrice: sig.entry,
+      status: "OPEN"
+    });
+    saveJournal();
+  }
+
+  async function refreshJournalPrices() {
+    for (const item of STATE.journal) {
+      if (item.status !== "OPEN") continue;
+      try {
+        const t = await smartFetch(`https://api.binance.com/api/v3/ticker/price?symbol=${item.symbol}`);
+        const p = parseFloat(t.price);
+        item.lastPrice = p;
+        const isLong = item.side.startsWith("BUY");
+        if (isLong) {
+          if (p >= item.tp3) item.status = "TP3 HIT";
+          else if (p >= item.tp2) item.status = "TP2 HIT";
+          else if (p >= item.tp1) item.status = "TP1 HIT";
+          else if (p <= item.sl) item.status = "SL HIT";
+        } else {
+          if (p <= item.tp3) item.status = "TP3 HIT";
+          else if (p <= item.tp2) item.status = "TP2 HIT";
+          else if (p <= item.tp1) item.status = "TP1 HIT";
+          else if (p >= item.sl) item.status = "SL HIT";
+        }
+      } catch (_) {}
+    }
+    saveJournal();
+  }
+
+  window.deleteJournalItem = (id) => {
+    STATE.journal = STATE.journal.filter((x) => x.id !== id);
+    saveJournal();
+  };
+
+  function renderJournal() {
+    const tpCount = STATE.journal.filter((x) => x.status.startsWith("TP")).length;
+    const slCount = STATE.journal.filter((x) => x.status === "SL HIT").length;
+    const closed = tpCount + slCount;
+    const winRate = closed > 0 ? ((tpCount / closed) * 100).toFixed(1) : "0.0";
+    $("winRateStats").textContent = `Jumla: ${STATE.journal.length} | TP Hits: ${tpCount} | SL Hits: ${slCount} | Win-Rate: ${winRate}%`;
+
+    if (!STATE.journal.length) {
+      $("journalBody").innerHTML = `<tr><td colspan="9" class="muted">Hakuna signal zilizohifadhiwa bado.</td></tr>`;
+      return;
+    }
+
+    $("journalBody").innerHTML = STATE.journal.map((x) => {
+      const badgeCls = x.status.startsWith("TP") ? "green" : x.status === "SL HIT" ? "red" : "amber";
+      return `
+        <tr>
+          <td>${x.time}</td>
+          <td><strong>${x.symbol}</strong> (${x.tf})</td>
+          <td>${x.side}</td>
+          <td>${fmtPrice(x.entry)}</td>
+          <td>${fmtPrice(x.sl)}</td>
+          <td>${fmtPrice(x.tp1)} / ${fmtPrice(x.tp2)}</td>
+          <td>${fmtPrice(x.lastPrice)}</td>
+          <td><span class="pill ${badgeCls}">${x.status}</span></td>
+          <td><button onclick="window.deleteJournalItem(${x.id})">Futa</button></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // Export / Import
+  function exportCsv() {
+    const headers = ["Time,Symbol,TF,Side,Entry,SL,TP1,TP2,TP3,LastPrice,Status"];
+    const lines = STATE.journal.map((x) =>
+      [x.time, x.symbol, x.tf, x.side, x.entry, x.sl, x.tp1, x.tp2, x.tp3, x.lastPrice, x.status].join(",")
+    );
+    const blob = new Blob([headers.concat(lines).join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `chuma_signals_${Date.now()}.csv`;
+    a.click();
+  }
+
+  function exportJson() {
+    const blob = new Blob(
+      [JSON.stringify({ journal: STATE.journal, paperTrade: STATE.paperTrade, paperHistory: STATE.paperHistory }, null, 2)],
+      { type: "application/json" }
+    );
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `chuma_backup_${Date.now()}.json`;
+    a.click();
+  }
+
+  function handleImportJson(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (Array.isArray(parsed.journal)) { STATE.journal = parsed.journal; saveJournal(); }
+        if (Array.isArray(parsed.paperHistory)) {
+          STATE.paperHistory = parsed.paperHistory;
+          localStorage.setItem("chuma_paper_history", JSON.stringify(STATE.paperHistory));
+        }
+        if (parsed.paperTrade) {
+          STATE.paperTrade = parsed.paperTrade;
+          localStorage.setItem("chuma_paper_trade", JSON.stringify(STATE.paperTrade));
+        }
+        updatePaperTrade();
+      } catch (_) {
+        alert("Faili la JSON si sahihi.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  async function toggleWakeLock() {
+    if (!("wakeLock" in navigator)) {
+      alert("Kivinjari hiki hakiauni Wake Lock API.");
+      return;
+    }
+    if (STATE.wakeLock) {
+      await STATE.wakeLock.release();
+      STATE.wakeLock = null;
+      $("btnWake").textContent = "Skrini: Auto";
+    } else {
+      try {
+        STATE.wakeLock = await navigator.wakeLock.request("screen");
+        $("btnWake").textContent = "Skrini: HAI";
+      } catch (_) {}
+    }
+  }
+
+  function startBackgroundLoops() {
+    clearInterval(STATE.scanTimer);
+    clearInterval(STATE.marketTimer);
+    if (STATE.scanEnabled && STATE.isPageVisible) {
+      STATE.scanTimer = setInterval(runAutoScan, 35000);
+    }
+    if (STATE.isPageVisible) {
+      STATE.marketTimer = setInterval(() => {
+        loadFullMarket(STATE.symbol, STATE.timeframe).catch(() => {});
+      }, 20000);
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    STATE.isPageVisible = !document.hidden;
+    if (STATE.isPageVisible) {
+      $("statusPill").textContent = "LIVE";
+      $("statusPill").className = "pill green";
+      loadFullMarket(STATE.symbol, STATE.timeframe).catch(() => {});
+      startBackgroundLoops();
+    } else {
+      clearInterval(STATE.scanTimer);
+      clearInterval(STATE.marketTimer);
+      $("statusPill").textContent = "PAUSED";
+      $("statusPill").className = "pill amber";
+    }
+  });
+
+  // Event Listeners
+  $("btnAnalyze").addEventListener("click", () => {
+    STATE.symbol = ($("symbolInput").value || "BTCUSDT").trim().toUpperCase();
+    STATE.timeframe = $("tfSelect").value;
+    loadFullMarket(STATE.symbol, STATE.timeframe).catch((e) => {
+      $("signalSummary").textContent = e.message;
+    });
+  });
+
+  $("tfSelect").addEventListener("change", () => {
+    STATE.timeframe = $("tfSelect").value;
+    loadFullMarket(STATE.symbol, STATE.timeframe).catch(() => {});
+    runAutoScan();
+  });
+
+  $("btnSound").addEventListener("click", () => {
+    STATE.soundOn = !STATE.soundOn;
+    $("btnSound").textContent = `Sauti: ${STATE.soundOn ? "ON" : "OFF"}`;
+  });
+
+  $("btnWake").addEventListener("click", toggleWakeLock);
+  $("capitalInput").addEventListener("input", () => { saveConfig(); updateSizing(); });
+  $("riskInput").addEventListener("input", () => { saveConfig(); updateSizing(); });
+  $("watchlistInput").addEventListener("change", saveConfig);
+
+  $("btnLogSignal").addEventListener("click", addCurrentSignalToJournal);
+  $("btnPaperTrade").addEventListener("click", startPaperTrade);
+  $("btnRefreshJournal").addEventListener("click", refreshJournalPrices);
+  $("btnExportCsv").addEventListener("click", exportCsv);
+  $("btnExportJson").addEventListener("click", exportJson);
+  $("btnImportJson").addEventListener("click", () => $("importJsonFile").click());
+  $("importJsonFile").addEventListener("change", (e) => handleImportJson(e.target.files[0]));
+  $("btnClearJournal").addEventListener("click", () => { STATE.journal = []; saveJournal(); });
+
+  $("btnRunScanNow").addEventListener("click", runAutoScan);
+  $("scanDirFilter").addEventListener("change", renderScannerTable);
+  $("minScoreFilter").addEventListener("change", renderScannerTable);
+  $("btnCopyBest").addEventListener("click", copyBestPick);
+
+  $("btnToggleScan").addEventListener("click", () => {
+    STATE.scanEnabled = !STATE.scanEnabled;
+    $("btnToggleScan").textContent = `Auto-Scan: ${STATE.scanEnabled ? "ON (35s)" : "OFF"}`;
+    if (STATE.scanEnabled) runAutoScan();
+    startBackgroundLoops();
+  });
+
+  $("btnLoadNewTokens").addEventListener("click", loadNewTokens);
+  $("chainFilter").addEventListener("change", loadNewTokens);
+
+  $("btnAskAi").addEventListener("click", askChumaAi);
+  $("aiPromptInput").addEventListener("keydown", (e) => { if (e.key === "Enter") askChumaAi(); });
+
+  async function setVisionImageFromDataUrl(dataUrl) {
+    STATE.visionDataUrl = dataUrl;
+    STATE.visionBias = await detectImageColorBias(dataUrl);
+    $("visionPreview").src = dataUrl;
+    $("visionPreview").style.display = "block";
+  }
+
+  $("chartImageInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { setVisionImageFromDataUrl(reader.result); };
+    reader.readAsDataURL(file);
+  });
+
+  document.addEventListener("paste", (e) => {
+    const items = e.clipboardData?.items || [];
+    for (const item of items) {
+      if (item.type.startsWith("image/")) {
+        const file = item.getAsFile();
+        const reader = new FileReader();
+        reader.onload = () => { setVisionImageFromDataUrl(reader.result); };
+        reader.readAsDataURL(file);
+      }
+    }
+  });
+
+  $("btnClearImg").addEventListener("click", () => {
+    STATE.visionDataUrl = null;
+    STATE.visionBias = null;
+    $("chartImageInput").value = "";
+    $("visionPreview").style.display = "none";
+  });
+
+  $("btnTestDispatch").addEventListener("click", () => dispatchSignal(true));
+  $("btnResetConfig").addEventListener("click", resetConfig);
+  $("tgToken").addEventListener("change", saveConfig);
+  $("tgChatId").addEventListener("change", saveConfig);
+  $("webhookUrl").addEventListener("change", saveConfig);
+  $("autoDispatchCheck").addEventListener("change", saveConfig);
+  $("autoSniperDispatch").addEventListener("change", saveConfig);
+
+  window.addEventListener("resize", drawChart);
+
+  // Boot
+  renderJournal();
+  updatePaperTrade();
+  loadFullMarket(STATE.symbol, STATE.timeframe).catch((err) => {
+    $("signalSummary").textContent = `Hitilafu: ${err.message}`;
+  });
+  runAutoScan();
+  loadNewTokens();
+  startBackgroundLoops();
+})();
+</script>
+</body>
+</html>
